@@ -1,0 +1,104 @@
+/* ==========================================================================
+   ASTRO — design tokens
+   A single source of truth for colour, type, spacing, radius and elevation.
+   ========================================================================== */
+
+:root {
+  /* Surfaces (dark is the primary, designed theme) */
+  --bg-deep: #141414;
+  --bg: #191919;
+  --surface: #202020;
+  --surface-2: #252525;
+  --raised: #383836;
+  --raised-hover: #434342;
+  --pill: #2f2f2e;
+
+  /* Text */
+  --txt: #ffffff;
+  --txt-2: rgba(255, 255, 255, 0.65);
+  --txt-3: rgba(255, 255, 255, 0.45);
+  --txt-4: rgba(255, 255, 255, 0.28);
+
+  /* Lines */
+  --border: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-soft: rgba(255, 255, 255, 0.07);
+
+  /* Accents */
+  --blue: #2383e2;
+  --blue-bright: #5e9fe8;
+  --blue-hover: #3d92e8;
+  --blue-soft: rgba(35, 131, 226, 0.16);
+  --blue-select: rgba(35, 131, 226, 0.42);
+  --green: #72bc8f;
+  --green-soft: rgba(114, 188, 143, 0.14);
+  --orange: #de9255;
+  --orange-soft: rgba(222, 146, 85, 0.14);
+  --red: #e97366;
+  --red-soft: rgba(233, 115, 102, 0.14);
+  --purple: #b18cdd;
+  --purple-soft: rgba(177, 140, 221, 0.14);
+
+  /* Type */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+    Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, Menlo, Consolas, "SF Mono", monospace;
+
+  /* Radius */
+  --r-4: 4px;
+  --r-6: 6px;
+  --r-8: 8px;
+  --r-10: 10px;
+  --r-12: 12px;
+  --r-14: 14px;
+  --r-full: 999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.34), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.42);
+  --ring: 0 0 0 1px var(--blue), 0 0 0 4px rgba(35, 131, 226, 0.18);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 120ms;
+  --med: 200ms;
+}
+
+/* Light theme — opt in with <html data-theme="light">.
+   Semantic colours are re-mapped, never mechanically inverted. */
+:root[data-theme="light"] {
+  --bg-deep: #f0efed;
+  --bg: #ffffff;
+  --surface: #f9f8f7;
+  --surface-2: #ffffff;
+  --raised: #f0efed;
+  --raised-hover: #e6e5e3;
+  --pill: #f0efed;
+
+  --txt: #2c2c2b;
+  --txt-2: #7d7a75;
+  --txt-3: #9b9892;
+  --txt-4: #c4c1bb;
+
+  --border: #e6e5e3;
+  --border-strong: #d8d6d2;
+  --border-soft: #efeeec;
+
+  --blue: #2783de;
+  --blue-bright: #2783de;
+  --blue-soft: #e5f2fc;
+  --blue-select: rgba(39, 131, 222, 0.28);
+  --green: #46a171;
+  --green-soft: #e8f1ec;
+  --orange: #d5803b;
+  --orange-soft: #fbebde;
+  --red: #e56458;
+  --red-soft: #fce9e7;
+  --purple: #8e64c8;
+  --purple-soft: #f2ebfb;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.08), 0 16px 40px rgba(0, 0, 0, 0.1);
+}

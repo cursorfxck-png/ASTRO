@@ -1,0 +1,556 @@
+/* ==========================================================================
+   ASTRO — Liquid Glass layer (iOS 26/27 language)
+
+   Loaded last so it can re-tune the tokens from theme.css and dress the
+   surfaces defined in app.css without forking them.
+
+   Three ideas carry the whole look:
+     1. Curvature — every radius token grows, so cards read as squishy glass.
+     2. Vibrancy  — translucent tint + backdrop blur + saturation boost.
+     3. Specular  — a bright top hairline and a soft bottom bloom, which is
+        what actually sells "glass" rather than "transparent grey".
+   ========================================================================== */
+
+:root {
+  /* ---- curvature (iOS continuous-corner feel) ---- */
+  --r-4: 7px;
+  --r-6: 10px;
+  --r-8: 13px;
+  --r-10: 16px;
+  --r-12: 20px;
+  --r-14: 26px;
+
+  /* ---- motion: iOS spring-ish easing ---- */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --med: 240ms;
+
+  /* ---- glass recipe ---- */
+  --glass-blur: 26px;
+  --glass-sat: 190%;
+  /* Tints stay legible even where backdrop-filter is unsupported, so glass
+     never degrades into unreadable text-on-text. */
+  --glass-base: rgba(28, 28, 30, 0.78);
+  /* Menus sit over live text, so they stay effectively opaque: the glass
+     reads through the rim, specular and shadow instead of the fill. */
+  --glass-menu: rgba(32, 32, 34, 0.99);
+  --glass-veil: rgba(255, 255, 255, 0.07);
+  --glass-veil-2: rgba(255, 255, 255, 0.02);
+  --glass-rim: rgba(255, 255, 255, 0.14);
+  --glass-spec: rgba(255, 255, 255, 0.4);
+  --glass-shadow:
+    0 12px 38px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.36);
+  --glass-hover: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="light"] {
+  --glass-base: rgba(255, 255, 255, 0.82);
+  --glass-menu: rgba(252, 252, 253, 0.995);
+  --glass-veil: rgba(255, 255, 255, 0.55);
+  --glass-veil-2: rgba(255, 255, 255, 0.2);
+  --glass-rim: rgba(17, 24, 39, 0.08);
+  --glass-spec: rgba(255, 255, 255, 0.95);
+  --glass-shadow:
+    0 10px 34px rgba(17, 24, 39, 0.12), 0 2px 8px rgba(17, 24, 39, 0.06);
+  --glass-hover: rgba(17, 24, 39, 0.04);
+}
+
+/* Shared glass primitive. */
+.glass,
+.composer,
+.palette,
+.pop,
+.modal,
+.reply-pill,
+.toast,
+.attach-card,
+.model-pill,
+.kbd {
+  background:
+    linear-gradient(180deg, var(--glass-veil), var(--glass-veil-2)),
+    var(--glass-base);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 var(--glass-spec),
+    inset 0 0 0 1px var(--glass-rim),
+    var(--glass-shadow);
+}
+
+/* Menus and sheets float over live content, so they lean opaque while keeping
+   the same rim and specular. */
+.palette,
+.pop,
+.modal,
+.toast {
+  background:
+    linear-gradient(180deg, var(--glass-veil), var(--glass-veil-2)),
+    var(--glass-menu);
+}
+
+/* ---------------- the chat box ---------------- */
+
+/* Ambient bloom under the composer: the glass needs something coloured to
+   refract, otherwise the blur has nothing to work with on a flat page. */
+.dock::before {
+  content: "";
+  position: absolute;
+  inset: 12% 6% 4%;
+  background:
+    radial-gradient(
+      58% 120% at 18% 100%,
+      rgba(35, 131, 226, 0.28),
+      transparent 70%
+    ),
+    radial-gradient(
+      52% 120% at 84% 100%,
+      rgba(177, 140, 221, 0.22),
+      transparent 70%
+    );
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+}
+.dock > .composer,
+.dock > .dock-foot {
+  position: relative;
+  z-index: 1;
+}
+
+.composer {
+  border-radius: 28px;
+  padding: 9px 9px 8px;
+  transition:
+    box-shadow var(--med) var(--ease),
+    transform var(--med) var(--ease);
+}
+
+/* Specular sweep across the top-left — the classic Liquid Glass highlight. */
+.composer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    130% 90% at 8% -30%,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.06) 42%,
+    transparent 66%
+  );
+}
+
+/* Light refracting out of the bottom edge. */
+.composer::after {
+  content: "";
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: -3px;
+  height: 16px;
+  border-radius: var(--r-full);
+  pointer-events: none;
+  background: radial-gradient(
+    60% 100% at 50% 0%,
+    rgba(126, 194, 255, 0.42),
+    transparent 72%
+  );
+  filter: blur(7px);
+  opacity: 0.6;
+}
+
+.composer.focused {
+  box-shadow:
+    inset 0 1px 0 var(--glass-spec),
+    inset 0 0 0 1px rgba(94, 159, 232, 0.5),
+    0 0 0 4px rgba(35, 131, 226, 0.16),
+    var(--glass-shadow);
+  transform: translateY(-1px);
+}
+.composer.busy {
+  box-shadow:
+    inset 0 1px 0 var(--glass-spec),
+    inset 0 0 0 1px rgba(94, 159, 232, 0.38),
+    var(--glass-shadow);
+}
+
+.ta,
+.composer .ta {
+  background: transparent;
+}
+
+.quote-chip {
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(35, 131, 226, 0.2),
+    rgba(35, 131, 226, 0.11)
+  );
+  box-shadow: inset 0 0 0 1px rgba(94, 159, 232, 0.32);
+  border-color: transparent;
+}
+
+.model-pill {
+  border-radius: var(--r-full);
+  padding-left: 9px;
+  padding-right: 7px;
+}
+.model-pill:hover {
+  box-shadow:
+    inset 0 1px 0 var(--glass-spec),
+    inset 0 0 0 1px var(--glass-rim),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+/* Send button: a glossy blue lozenge with its own specular. */
+.send {
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(180deg, #4aa3f0, var(--blue));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 4px 14px rgba(35, 131, 226, 0.42);
+}
+.send:hover {
+  background: linear-gradient(180deg, #63b0f4, var(--blue-hover));
+}
+.send:active {
+  transform: scale(0.9);
+}
+.send:disabled {
+  background: var(--glass-veil);
+  box-shadow: inset 0 0 0 1px var(--glass-rim);
+}
+.send.stop {
+  background: linear-gradient(180deg, #ffffff, #e9e9ea);
+  box-shadow:
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 4px 14px rgba(0, 0, 0, 0.32);
+}
+
+/* ---------------- floating surfaces ---------------- */
+
+.palette {
+  border-radius: 24px;
+  padding: 7px;
+}
+.pal-row {
+  border-radius: 16px;
+}
+.pal-row.active {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.05)
+  );
+  box-shadow: inset 0 0 0 1px var(--glass-rim);
+}
+.kbd {
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px 0 var(--glass-spec),
+    inset 0 0 0 1px var(--glass-rim);
+}
+
+.pop {
+  border-radius: 22px;
+}
+.pop-row {
+  border-radius: 14px;
+}
+/* Model rows: let the name and its badge wrap instead of forcing the row
+   wider than the popover. The two-line blurb clamp from app.css keeps the
+   description tidy, so it must not be turned into a single nowrap line. */
+.pop-row .body b {
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+
+.modal {
+  border-radius: 30px;
+}
+.modal > header,
+.modal > footer {
+  background: transparent;
+}
+
+.reply-pill {
+  border-radius: var(--r-full);
+  background: linear-gradient(180deg, #4aa3f0, var(--blue));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 20px rgba(35, 131, 226, 0.45);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.toast {
+  border-radius: 18px;
+}
+
+/* ---------------- app frame ---------------- */
+
+.panel {
+  border-radius: 26px;
+}
+.topbar {
+  border-radius: 26px 26px 0 0;
+}
+
+.icon-btn {
+  border-radius: 12px;
+  transition:
+    background var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.icon-btn:hover {
+  background: var(--glass-hover);
+}
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.bubble {
+  border-radius: 22px;
+}
+.msg.user .bubble {
+  border-radius: 22px 22px 8px 22px;
+}
+
+.attach-card {
+  border-radius: 16px;
+}
+.attach-ico {
+  border-radius: 10px;
+}
+
+.act-card,
+.source-chip,
+.starter,
+.row-card,
+.note-card,
+.plan-day,
+.sess,
+.stat,
+.id-chip {
+  border-radius: 18px;
+}
+.act-card:hover,
+.starter:hover,
+.row-card:hover,
+.note-card:hover {
+  box-shadow:
+    inset 0 1px 0 var(--glass-spec),
+    inset 0 0 0 1px var(--glass-rim),
+    0 6px 18px rgba(0, 0, 0, 0.22);
+  transform: translateY(-1px);
+}
+.si,
+.pal-ico,
+.avatar {
+  border-radius: 12px;
+}
+
+.tag,
+.badge,
+.chip,
+.pri,
+.nav-count,
+.ab-time {
+  border-radius: var(--r-full);
+}
+
+.nav-item,
+.chat-item,
+.side-new {
+  border-radius: 14px;
+}
+.nav-item:active,
+.chat-item:active,
+.side-new:active {
+  transform: scale(0.985);
+}
+
+.btn {
+  border-radius: 14px;
+  transition:
+    background var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn.primary {
+  background: linear-gradient(180deg, #4aa3f0, var(--blue));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 4px 14px rgba(35, 131, 226, 0.34);
+}
+
+.input,
+.select,
+.textarea {
+  border-radius: 14px;
+}
+.check-box {
+  border-radius: 8px;
+}
+
+/* ---------------- iOS controls ---------------- */
+
+/* Switch: taller track, bigger knob, real knob shadow. The 15px knob travel
+   from app.css still lands correctly at this geometry. */
+.switch {
+  width: 40px;
+  height: 25px;
+  background: var(--glass-veil);
+  box-shadow: inset 0 0 0 1px var(--glass-rim);
+}
+.switch::after {
+  width: 21px;
+  height: 21px;
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.28),
+    0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.switch.on {
+  background: linear-gradient(180deg, #4aa3f0, var(--blue));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 10px rgba(35, 131, 226, 0.35);
+}
+
+/* Segmented control. */
+.seg {
+  border-radius: var(--r-full);
+  padding: 3px;
+  background: var(--glass-veil);
+  box-shadow: inset 0 0 0 1px var(--glass-rim);
+  border-color: transparent;
+}
+.seg button {
+  border-radius: var(--r-full);
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.seg button.on {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.07)
+  );
+  box-shadow:
+    inset 0 1px 0 var(--glass-spec),
+    0 1px 3px rgba(0, 0, 0, 0.24);
+}
+:root[data-theme="light"] .seg button.on {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.14);
+}
+
+/* Slider: thin track, floating knob. */
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  /* Range inputs ship with a 2px UA margin, which pushes menu rows wider than
+     their popover. Zero it out so nothing can scroll sideways. */
+  margin: 5px 0 2px;
+  height: 22px;
+  background: transparent;
+}
+input[type="range"].slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: var(--r-full);
+  background: var(--glass-veil);
+  box-shadow: inset 0 0 0 1px var(--glass-rim);
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 19px;
+  height: 19px;
+  margin-top: -7px;
+  border-radius: var(--r-full);
+  background: #fff;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+input[type="range"].slider::-moz-range-track {
+  height: 5px;
+  border-radius: var(--r-full);
+  background: var(--glass-veil);
+}
+input[type="range"].slider::-moz-range-thumb {
+  width: 19px;
+  height: 19px;
+  border: none;
+  border-radius: var(--r-full);
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Keyboard focus stays visible on glass — buttons only. Text fields and the
+   composer own their focus treatment, so they must not double-ring. */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(94, 159, 232, 0.6),
+    0 0 0 4px rgba(35, 131, 226, 0.22);
+}
+.ta:focus-visible,
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  box-shadow: none;
+}
+
+/* ---------------- graceful degradation ---------------- */
+
+@supports not (
+  (backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))
+) {
+  .glass,
+  .composer,
+  .palette,
+  .pop,
+  .modal,
+  .reply-pill,
+  .toast,
+  .attach-card,
+  .model-pill,
+  .kbd {
+    background: var(--surface-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer.focused,
+  .act-card:hover,
+  .starter:hover,
+  .row-card:hover,
+  .note-card:hover {
+    transform: none;
+  }
+}
+
+/* Phones: slightly tighter curvature, honour the home-indicator inset. */
+@media (max-width: 620px) {
+  .composer {
+    border-radius: 24px;
+  }
+  .panel,
+  .topbar {
+    border-radius: 0;
+  }
+  .dock {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
